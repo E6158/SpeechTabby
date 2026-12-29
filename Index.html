@@ -1,0 +1,362 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SpeechTab | Public Speaking Tabulation</title>
+<style>
+:root{--navy:#14243a;--gold:#d8b568;--bg:#f3f5f8;--white:#fff;--text:#243247;--muted:#718096;--border:#e1e6ed}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--text)}
+header{background:var(--navy);color:white;padding:20px;border-bottom:3px solid var(--gold);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.brand{font-size:26px;font-weight:bold;letter-spacing:1px}
+.brand span{color:var(--gold)}
+header small{display:block;color:#cbd5e1;margin-top:5px}
+main{max-width:1150px;margin:auto;padding:20px}
+nav{display:flex;gap:8px;overflow-x:auto;padding:10px 0 20px}
+button{cursor:pointer}
+nav button{border:0;padding:12px 16px;border-radius:6px;background:white;color:var(--navy);font-weight:bold;white-space:nowrap}
+nav button.active,.primary{background:var(--navy);color:white}
+h2{margin-bottom:5px}
+.subtitle,.muted{color:var(--muted);font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:20px 0}
+.card,.panel{background:white;border:1px solid var(--border);border-radius:9px;padding:18px;margin-bottom:16px}
+.card small{color:var(--muted)}
+.card strong{display:block;font-size:29px;margin-top:10px;color:var(--navy)}
+input,select{width:100%;padding:11px;border:1px solid #d5dce5;border-radius:6px;margin:7px 0 13px;font-size:14px;background:white}
+label{font-size:13px;font-weight:bold}
+.primary,.gold{border:0;padding:11px 16px;border-radius:6px;font-weight:bold}
+.gold{background:var(--gold);color:var(--navy)}
+.danger{border:0;background:#fff0ee;color:#b42318;padding:8px;border-radius:5px}
+.hidden{display:none!important}
+.table-wrap{overflow-x:auto}
+table{width:100%;min-width:480px;border-collapse:collapse}
+th,td{text-align:left;padding:12px 9px;border-bottom:1px solid var(--border);font-size:13px}
+th{background:#f5f7fa;color:var(--navy)}
+.notice{background:#fff8e8;border-left:4px solid var(--gold);padding:12px;margin-bottom:15px;font-size:13px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.score-row{display:grid;grid-template-columns:1fr 110px;gap:10px;align-items:center}
+footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
+@media(max-width:600px){main{padding:12px}.brand{font-size:23px}}
+</style>
+</head>
+<body>
+<header>
+<div>
+<div class="brand">SPEECH<span>TAB</span></div>
+<small>Individual Public Speaking Tabulation System</small>
+</div>
+<small>TABULATION SYSTEM · V1.0</small>
+</header>
+
+<main>
+<nav>
+<button class="active" onclick="showPage('dashboard',this)">Dashboard</button>
+<button onclick="showPage('participants',this)">Participants</button>
+<button onclick="showPage('judges',this)">Judges</button>
+<button onclick="showPage('scoring',this)">Scoring</button>
+<button onclick="showPage('results',this)">Results</button>
+<button onclick="showPage('settings',this)">Settings</button>
+</nav>
+
+<section id="dashboard">
+<h2>Competition Dashboard</h2>
+<p class="subtitle">Welcome to your SpeechTab workspace.</p>
+<div class="cards">
+<div class="card"><small>Registered Speakers</small><strong id="totalParticipants">0</strong></div>
+<div class="card"><small>Registered Judges</small><strong id="totalJudges">0</strong></div>
+<div class="card"><small>Submitted Scores</small><strong id="totalScores">0</strong></div>
+<div class="card"><small>Maximum Marks</small><strong id="maximum">100</strong></div>
+</div>
+<div class="panel">
+<h3>Competition Information</h3>
+<label>Competition name</label>
+<input id="competitionName" placeholder="National Public Speaking Championship">
+<button class="primary" onclick="saveCompetition()">Save Competition</button>
+</div>
+<div class="panel">
+<h3>Getting Started</h3>
+<p class="muted">1. Configure scoring criteria.</p>
+<p class="muted">2. Register speakers.</p>
+<p class="muted">3. Register judges.</p>
+<p class="muted">4. Enter individual scores.</p>
+<p class="muted">5. View automatic rankings.</p>
+</div>
+</section>
+
+<section id="participants" class="hidden">
+<h2>Participants</h2>
+<p class="subtitle">Register public speakers.</p>
+<div class="panel">
+<h3>Register Speaker</h3>
+<label>Full name</label>
+<input id="speakerName" placeholder="Speaker name">
+<label>School / Institution</label>
+<input id="speakerSchool" placeholder="Institution">
+<button class="primary" onclick="addParticipant()">Register Speaker</button>
+</div>
+<div class="panel">
+<h3>Registered Speakers</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>ID</th><th>Name</th><th>Institution</th><th>Action</th></tr></thead>
+<tbody id="participantTable"></tbody>
+</table></div>
+</div>
+</section>
+
+<section id="judges" class="hidden">
+<h2>Judges</h2>
+<p class="subtitle">Manage competition adjudicators.</p>
+<div class="panel">
+<h3>Register Judge</h3>
+<label>Judge name</label>
+<input id="judgeName" placeholder="Full name">
+<label>Institution / ID</label>
+<input id="judgeInstitution" placeholder="Institution">
+<button class="primary" onclick="addJudge()">Register Judge</button>
+</div>
+<div class="panel">
+<h3>Registered Judges</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>ID</th><th>Name</th><th>Institution</th><th>Action</th></tr></thead>
+<tbody id="judgeTable"></tbody>
+</table></div>
+</div>
+</section>
+
+<section id="scoring" class="hidden">
+<h2>Scoring Centre</h2>
+<p class="subtitle">Record individual adjudicator scores.</p>
+<div class="notice">Each judge awards marks independently to each speaker.</div>
+<div class="panel">
+<label>Select speaker</label>
+<select id="scoreParticipant"></select>
+<label>Select judge</label>
+<select id="scoreJudge"></select>
+<div id="scoreCriteria"></div>
+<button class="primary" onclick="saveScore()">Save Score</button>
+</div>
+<div class="panel">
+<h3>Submitted Scores</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Speaker</th><th>Judge</th><th>Total</th><th>Action</th></tr></thead>
+<tbody id="scoreTable"></tbody>
+</table></div>
+</div>
+</section>
+
+<section id="results" class="hidden">
+<h2>Competition Results</h2>
+<p class="subtitle">Automatically calculated standings.</p>
+<div class="notice">Rankings use average scores from submitted judges. Confirm all expected scores are entered before finalising results.</div>
+<div class="panel">
+<h3>Overall Standings</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Rank</th><th>Speaker</th><th>Institution</th><th>Average</th><th>Judges</th></tr></thead>
+<tbody id="resultsTable"></tbody>
+</table></div>
+<br>
+<button class="gold" onclick="exportResults()">Export Results CSV</button>
+</div>
+</section>
+
+<section id="settings" class="hidden">
+<h2>Administrator Settings</h2>
+<p class="subtitle">Configure the scoring framework.</p>
+<div class="panel">
+<h3>Scoring Criteria</h3>
+<p class="muted">Set the maximum marks available for each category.</p>
+<div id="criteriaEditor"></div>
+<button class="gold" onclick="addCriterion()">+ Add Criterion</button>
+<br><br>
+<button class="primary" onclick="saveSettings()">Save Configuration</button>
+<p id="settingsMessage"></p>
+</div>
+<div class="panel">
+<h3>Data Backup</h3>
+<p class="muted">Download a backup of your competition data.</p>
+<button class="primary" onclick="backupData()">Download Backup</button>
+</div>
+</section>
+</main>
+
+<footer>SpeechTab © 2026 · Public Speaking Tabulation System</footer>
+
+<script>
+const KEY="speechtab_v1";
+let data={
+competition:"My Public Speaking Competition",
+participants:[],
+judges:[],
+scores:[],
+criteria:[
+{name:"Content",max:40},
+{name:"Delivery",max:30},
+{name:"Structure",max:20},
+{name:"Time Management",max:10}
+]
+};
+
+function loadData(){
+try{
+const saved=localStorage.getItem(KEY);
+if(saved)data={...data,...JSON.parse(saved)};
+}catch(e){alert("Could not read saved data.");}
+}
+function persist(){localStorage.setItem(KEY,JSON.stringify(data));}
+function totalMaximum(){return data.criteria.reduce((a,c)=>a+Number(c.max),0);}
+function safe(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+function showPage(page,button){
+document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+document.getElementById(page).classList.remove("hidden");
+document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+button.classList.add("active");
+render();
+}
+function addParticipant(){
+const name=document.getElementById("speakerName").value.trim();
+const school=document.getElementById("speakerSchool").value.trim();
+if(!name)return alert("Enter speaker name.");
+data.participants.push({id:"SP"+Date.now(),name,school});
+document.getElementById("speakerName").value="";
+document.getElementById("speakerSchool").value="";
+persist();render();
+}
+function addJudge(){
+const name=document.getElementById("judgeName").value.trim();
+const institution=document.getElementById("judgeInstitution").value.trim();
+if(!name)return alert("Enter judge name.");
+data.judges.push({id:"JD"+Date.now(),name,institution});
+document.getElementById("judgeName").value="";
+document.getElementById("judgeInstitution").value="";
+persist();render();
+}
+function removeParticipant(id){
+if(!confirm("Delete speaker and their scores?"))return;
+data.participants=data.participants.filter(p=>p.id!==id);
+data.scores=data.scores.filter(s=>s.participantId!==id);
+persist();render();
+}
+function removeJudge(id){
+if(!confirm("Delete judge and their scores?"))return;
+data.judges=data.judges.filter(j=>j.id!==id);
+data.scores=data.scores.filter(s=>s.judgeId!==id);
+persist();render();
+}
+function addCriterion(){
+const name=prompt("Criterion name:");
+if(!name||!name.trim())return;
+const max=Number(prompt("Maximum marks:","10"));
+if(!Number.isFinite(max)||max<=0)return alert("Enter positive marks.");
+data.criteria.push({name:name.trim(),max});
+render();
+}
+function saveSettings(){
+const names=[...document.querySelectorAll(".criterion-name")];
+const inputs=[...document.querySelectorAll(".criterion-max")];
+if(!inputs.length)return alert("Add a criterion.");
+const updated=[];
+for(let i=0;i<inputs.length;i++){
+const name=names[i].value.trim(),max=Number(inputs[i].value);
+if(!name||!Number.isFinite(max)||max<=0)return alert("Enter valid criteria.");
+updated.push({name,max});
+}
+if(data.scores.length&&!confirm("Changing criteria clears existing scores. Continue?"))return;
+data.scores=[];
+data.criteria=updated;
+persist();render();
+document.getElementById("settingsMessage").textContent="Configuration saved successfully.";
+}
+function saveCompetition(){
+data.competition=document.getElementById("competitionName").value.trim()||"My Public Speaking Competition";
+persist();alert("Competition name saved.");
+}
+function saveScore(){
+const participantId=document.getElementById("scoreParticipant").value;
+const judgeId=document.getElementById("scoreJudge").value;
+if(!participantId||!judgeId)return alert("Select speaker and judge.");
+const values=[];
+for(let i=0;i<data.criteria.length;i++){
+const input=document.getElementById("mark"+i),value=Number(input.value);
+if(input.value===""||!Number.isFinite(value)||value<0||value>Number(data.criteria[i].max))
+return alert("Enter valid marks within the maximum.");
+values.push(value);
+}
+const existing=data.scores.find(s=>s.participantId===participantId&&s.judgeId===judgeId);
+if(existing&&!confirm("Replace previous score?"))return;
+const score={participantId,judgeId,values,total:values.reduce((a,b)=>a+b,0)};
+if(existing)Object.assign(existing,score);else data.scores.push(score);
+persist();render();alert("Score saved.");
+}
+function removeScore(p,j){
+if(!confirm("Delete this score?"))return;
+data.scores=data.scores.filter(s=>!(s.participantId===p&&s.judgeId===j));
+persist();render();
+}
+function render(){
+const $=id=>document.getElementById(id);
+$("totalParticipants").textContent=data.participants.length;
+$("totalJudges").textContent=data.judges.length;
+$("totalScores").textContent=data.scores.length;
+$("maximum").textContent=totalMaximum();
+$("competitionName").value=data.competition;
+
+$("participantTable").innerHTML=data.participants.map(p=>`<tr><td>${safe(p.id)}</td><td>${safe(p.name)}</td><td>${safe(p.school)}</td><td><button class="danger" onclick="removeParticipant('${safe(p.id)}')">Delete</button></td></tr>`).join("")||'<tr><td colspan="4">No speakers registered.</td></tr>';
+
+$("judgeTable").innerHTML=data.judges.map(j=>`<tr><td>${safe(j.id)}</td><td>${safe(j.name)}</td><td>${safe(j.institution)}</td><td><button class="danger" onclick="removeJudge('${safe(j.id)}')">Delete</button></td></tr>`).join("")||'<tr><td colspan="4">No judges registered.</td></tr>';
+
+$("scoreParticipant").innerHTML='<option value="">Choose speaker</option>'+data.participants.map(p=>`<option value="${safe(p.id)}">${safe(p.name)}</option>`).join("");
+$("scoreJudge").innerHTML='<option value="">Choose judge</option>'+data.judges.map(j=>`<option value="${safe(j.id)}">${safe(j.name)}</option>`).join("");
+
+$("scoreCriteria").innerHTML=data.criteria.map((c,i)=>`<div class="score-row"><label>${safe(c.name)} (max ${Number(c.max)})</label><input type="number" id="mark${i}" min="0" max="${Number(c.max)}" step="0.1" placeholder="0"></div>`).join("");
+
+$("scoreTable").innerHTML=data.scores.map(s=>{
+const p=data.participants.find(p=>p.id===s.participantId);
+const j=data.judges.find(j=>j.id===s.judgeId);
+if(!p||!j)return "";
+return `<tr><td>${safe(p.name)}</td><td>${safe(j.name)}</td><td>${Number(s.total).toFixed(2)}</td><td><button class="danger" onclick="removeScore('${safe(s.participantId)}','${safe(s.judgeId)}')">Delete</button></td></tr>`;
+}).join("")||'<tr><td colspan="4">No scores submitted.</td></tr>';
+
+$("criteriaEditor").innerHTML=data.criteria.map(c=>`<div class="grid2"><div><label>Criterion</label><input class="criterion-name" value="${safe(c.name)}"></div><div><label>Maximum marks</label><input class="criterion-max" type="number" min="0.1" step="0.1" value="${Number(c.max)}"></div></div>`).join("");
+
+const standings=data.participants.map(p=>{
+const scores=data.scores.filter(s=>s.participantId===p.id);
+return {...p,average:scores.length?scores.reduce((a,s)=>a+s.total,0)/scores.length:null,count:scores.length};
+}).filter(p=>p.average!==null).sort((a,b)=>b.average-a.average);
+
+let rank=0,previous=null;
+$("resultsTable").innerHTML=standings.map((p,i)=>{
+if(previous===null||p.average<previous-0.000001)rank=i+1;
+previous=p.average;
+return `<tr><td><strong>${rank}</strong></td><td>${safe(p.name)}</td><td>${safe(p.school)}</td><td><strong>${p.average.toFixed(2)}</strong></td><td>${p.count}</td></tr>`;
+}).join("")||'<tr><td colspan="5">No results available.</td></tr>';
+}
+function exportResults(){
+const standings=data.participants.map(p=>{
+const scores=data.scores.filter(s=>s.participantId===p.id);
+return {name:p.name,school:p.school,average:scores.length?scores.reduce((a,s)=>a+s.total,0)/scores.length:0,count:scores.length};
+}).filter(p=>p.count).sort((a,b)=>b.average-a.average);
+let rank=0,previous=null;
+const rows=[["Rank","Speaker","Institution","Average","Judges"]];
+standings.forEach((p,i)=>{
+if(previous===null||p.average<previous-0.000001)rank=i+1;
+previous=p.average;
+rows.push([rank,p.name,p.school,p.average.toFixed(2),p.count]);
+});
+const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\n");
+const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+const url=URL.createObjectURL(blob),a=document.createElement("a");
+a.href=url;a.download="SpeechTab-Results.csv";a.click();URL.revokeObjectURL(url);
+}
+function backupData(){
+const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+const url=URL.createObjectURL(blob),a=document.createElement("a");
+a.href=url;a.download="SpeechTab-Backup.json";a.click();URL.revokeObjectURL(url);
+}
+loadData();
+render();
+</script>
+</body>
+</html>
